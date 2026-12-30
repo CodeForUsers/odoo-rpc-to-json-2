@@ -30,6 +30,22 @@
         </div>
     </div>
 
+    <!-- UPGRADE WARNING -->
+    <div style="background-color: #fff7ed; border: 1px solid #fdba74; border-radius: 12px; padding: 18px 22px; margin-bottom: 28px;">
+        <h3 style="margin: 0 0 8px; font-size: 16px; color: #9a3412;">Upgrade warning: 2.2.0 is not a drop-in replacement for 2.1.0</h3>
+        <p style="margin: 0 0 10px; font-size: 13px; color: #7c2d12; line-height: 1.6;">
+            Existing API keys keep working. Integrations written for 2.1.0 must be updated before the upgrade, otherwise those calls will fail.
+        </p>
+        <ul style="margin: 0; padding-left: 18px; font-size: 13px; color: #7c2d12; line-height: 1.6;">
+            <li><span style="font-family: monospace;">create</span> requires <span style="font-family: monospace;">vals_list</span>. A flat field dictionary is rejected.</li>
+            <li>Recordset results are always returned as a list of ids.</li>
+            <li>JSON-RPC password authentication is disabled unless <span style="font-family: monospace;">jsonrpc2.allow_password_auth</span> is enabled.</li>
+            <li>Only methods in the global ORM allowlist can be called. Technical models are denied unless listed on the key.</li>
+            <li>Documentation moved to authenticated <span style="font-family: monospace;">/jsonrpc2/...</span> routes and requires a Bearer API key.</li>
+            <li><span style="font-family: monospace;">POST /json/2</span> requires <span style="font-family: monospace;">Content-Type: application/json</span>.</li>
+        </ul>
+    </div>
+
     <!-- KEY FEATURES -->
     <h3 style="font-size: 22px; font-weight: 800; color: #111827; text-align: center; margin: 0 0 6px;">Key Capabilities</h3>
     <p style="font-size: 14px; color: #6b7280; text-align: center; margin: 0 0 24px;">Clean architecture, granular security, predictable authentication, and developer tooling.</p>
