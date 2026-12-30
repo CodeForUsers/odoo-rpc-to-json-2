@@ -1,15 +1,25 @@
-# JSON/2 API Compatibility Layer — Odoo 18.0
+# JSON/2 API for Odoo 18.0
 
-> **Warning:** upgrading from 2.1.0 keeps existing API keys, but clients written for 2.1.0 will fail until they send the 2.2.0 contract. See [Migrating from 2.1.0](#migrating-from-210).
+JSON/2 REST API and JSON-RPC 2.0 compatibility layer for **Odoo 18.0 Community**.
 
-This branch implements a JSON/2 REST API and a JSON-RPC 2.0 envelope for **Odoo 18.0**.
-The REST contract follows Odoo 19 `/json/2` so integrations can target the same request shape:
-`ids`, `context`, method kwargs, `vals_list` for `create`, and list responses for recordsets.
+[![Tests](https://github.com/CodeForUsers/odoo-rpc-to-json-2/actions/workflows/test.yml/badge.svg?branch=18.0)](https://github.com/CodeForUsers/odoo-rpc-to-json-2/actions/workflows/test.yml?query=branch%3A18.0)
+[![Odoo](https://img.shields.io/badge/Odoo-18.0-875A7B.svg)](https://github.com/CodeForUsers/odoo-rpc-to-json-2/tree/18.0)
+[![License: LGPL v3](https://img.shields.io/badge/License-LGPL%20v3-blue.svg)](LICENSE)
+[![Website](https://img.shields.io/badge/website-carreres.es-0f766e.svg)](https://carreres.es)
 
-Other version branches of this module: `16.0`, `17.0` and `18.0`. Use the branch that matches your Odoo series.
+> **Warning:** upgrading from 2.1.0 keeps existing API keys, but clients written for 2.1.0 fail until they send the 2.2.0 contract. See [Migrating from 2.1.0](#migrating-from-210).
 
-This module is **not** a byte-for-byte copy of Odoo 19. It adds API-key restrictions, audit logs,
-rate limiting and documentation endpoints that Odoo 19 does not expose in the same way.
+The REST contract follows Odoo 19 `/json/2`: `ids`, `context`, method kwargs, `vals_list` for `create`, and list responses for recordsets. This module is **not** a byte-for-byte copy of Odoo 19. It adds API-key restrictions, audit logs, rate limiting and documentation endpoints that Odoo 19 does not expose in the same way.
+
+Use the branch that matches your Odoo series:
+
+| Odoo | Branch | Module version |
+|---|---|---|
+| 16.0 | [16.0](https://github.com/CodeForUsers/odoo-rpc-to-json-2/tree/16.0) | `16.0.18.2.2.0` |
+| 17.0 | [17.0](https://github.com/CodeForUsers/odoo-rpc-to-json-2/tree/17.0) | `17.0.18.2.2` |
+| 18.0 | [18.0](https://github.com/CodeForUsers/odoo-rpc-to-json-2/tree/18.0) | `18.0.2.2.0` |
+
+Marketing version: **2.2.0**. The default GitHub branch is `18.0`.
 
 ---
 
@@ -37,9 +47,7 @@ rate limiting and documentation endpoints that Odoo 19 does not expose in the sa
 2. Update the app list and install **JSON/2 API**.
 3. Internal users receive the JSON-RPC 2.0 User group. Managers can administer all keys.
 
-No extra Python packages are required.
-
-On Odoo 18 the technical module version is `18.0.2.2.0`. Existing installs of `18.0.2.1.0` upgrade to this version.
+No extra Python packages are required. On Odoo 18 the technical module version is `18.0.2.2.0`. Existing installs of `18.0.2.1.0` upgrade to this version.
 
 ---
 
@@ -140,8 +148,7 @@ curl -X POST https://your-odoo.com/json/2/res.partner/unlink \
   -d '{"ids": [42]}'
 ```
 
-Typical HTTP codes: `200` success, `400` invalid JSON, `401` auth failure, `403` ACL / allowlist / IP,
-`404` missing model or method, `415` missing or non-JSON Content-Type, `422` validation or bad arguments, `429` rate limit.
+Typical HTTP codes: `200` success, `400` invalid JSON, `401` auth failure, `403` ACL / allowlist / IP, `404` missing model or method, `415` missing or non-JSON Content-Type, `422` validation or bad arguments, `429` rate limit.
 
 Unmatched `/json/2` paths return a JSON 404.
 
@@ -214,8 +221,14 @@ System parameters:
 
 ---
 
+## Changelog
+
+See [CHANGELOG.md](CHANGELOG.md).
+
+---
+
 ## License
 
 LGPL-3. See [LICENSE](LICENSE).
 
-Maintainer: David Carreres Gómez (<david@carreres.es>)
+Maintainer: David Carreres Gómez ([carreres.es](https://carreres.es), <david@carreres.es>)
