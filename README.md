@@ -1,16 +1,25 @@
-# JSON/2 API Compatibility Layer — Odoo 17.0
+# JSON/2 API for Odoo 17.0
 
-> **Warning:** upgrading from 2.1.0 keeps existing API keys, but clients written for 2.1.0 will fail until they send the 2.2.0 contract. See [Migrating from 2.1.0](#migrating-from-210).
+JSON/2 REST API and JSON-RPC 2.0 compatibility layer for **Odoo 17.0 Community**.
 
-This branch implements a **JSON/2 REST API** and a **JSON-RPC 2.0** envelope for **Odoo 17.0**.
-The REST contract follows Odoo 19 `/json/2`: `ids`, `context`, method kwargs, `vals_list` for `create`, and list responses for recordsets.
+[![Tests](https://github.com/CodeForUsers/odoo-rpc-to-json-2/actions/workflows/test.yml/badge.svg?branch=17.0)](https://github.com/CodeForUsers/odoo-rpc-to-json-2/actions/workflows/test.yml?query=branch%3A17.0)
+[![Odoo](https://img.shields.io/badge/Odoo-17.0-875A7B.svg)](https://github.com/CodeForUsers/odoo-rpc-to-json-2/tree/17.0)
+[![License: LGPL v3](https://img.shields.io/badge/License-LGPL%20v3-blue.svg)](LICENSE)
+[![Website](https://img.shields.io/badge/website-carreres.es-0f766e.svg)](https://carreres.es)
 
-Other version branches:
-- [16.0](https://github.com/CodeForUsers/odoo-rpc-to-json-2/tree/16.0)
-- [17.0](https://github.com/CodeForUsers/odoo-rpc-to-json-2/tree/17.0)
-- [18.0](https://github.com/CodeForUsers/odoo-rpc-to-json-2/tree/18.0)
+> **Warning:** upgrading from 2.1.0 keeps existing API keys, but clients written for 2.1.0 fail until they send the 2.2.0 contract. See [Migrating from 2.1.0](#migrating-from-210).
 
-This module is **not** a byte-for-byte copy of Odoo 19. It adds API keys with restrictions, rate limits, and audit logs. Password authentication on `/jsonrpc2` is **disabled by default**.
+The REST contract follows Odoo 19 `/json/2`: `ids`, `context`, method kwargs, `vals_list` for `create`, and list responses for recordsets. This module is **not** a byte-for-byte copy of Odoo 19. It adds API keys with restrictions, rate limits, audit logs and authenticated documentation. Password authentication on `/jsonrpc2` is **disabled by default**.
+
+Use the branch that matches your Odoo series:
+
+| Odoo | Branch | Module version |
+|---|---|---|
+| 16.0 | [16.0](https://github.com/CodeForUsers/odoo-rpc-to-json-2/tree/16.0) | `16.0.18.2.2.0` |
+| 17.0 | [17.0](https://github.com/CodeForUsers/odoo-rpc-to-json-2/tree/17.0) | `17.0.18.2.2` |
+| 18.0 | [18.0](https://github.com/CodeForUsers/odoo-rpc-to-json-2/tree/18.0) | `18.0.2.2.0` |
+
+Marketing version: **2.2.0**. Odoo 17 rejects versions with more than three numbers after the series, so the technical version is `17.0.18.2.2`.
 
 ---
 
@@ -39,17 +48,32 @@ This module is **not** a byte-for-byte copy of Odoo 19. It adds API keys with re
 2. Update the app list and install **JSON/2 API**.
 3. Internal users receive the JSON-RPC 2.0 User group. Managers can administer all keys.
 
-License: **LGPL-3**. See [LICENSE](LICENSE).
+No extra Python packages are required. The module depends only on `base`.
 
 ---
 
-## Generate an API Key
+## Migrating from 2.1.0
+
+Upgrade the module so Odoo runs the `17.0.18.2.2` migration. Integrators must adapt to these contract changes:
+
+- `create` requires `vals_list` (a list of objects). A flat field dict is rejected.
+- Recordset results are always a list of ids.
+- JSON-RPC password authentication is disabled unless `jsonrpc2.allow_password_auth` is set to `True` or `1`.
+- ORM methods are restricted to the global public allowlist. Technical models (`ir.*`, `jsonrpc2.*`, `bus.*` and infrastructure models) are denied unless listed on the key.
+- Documentation moved to authenticated `/jsonrpc2/...` routes and requires a Bearer API key.
+- `POST /json/2` requires `Content-Type: application/json` (optional charset). A missing or non-JSON Content-Type returns HTTP 415.
+- Existing API keys keep working. No key rotation is required.
+
+---
+
+## Generate an API key
 
 1. Open **JSON-RPC 2.0 › Generate API Key**.
 2. Non-managers can only create keys for themselves. The key form `user_id` is read-only.
 3. Copy the key immediately. It is shown once.
 
 Optional system parameters:
+
 - `jsonrpc2.allow_password_auth`: set to `True` or `1` to allow `/jsonrpc2` login/password. Disabled by default.
 - `jsonrpc2.cors_origins`: comma-separated allowed browser origins.
 - `jsonrpc2.log_retention_days`: audit log retention (default 30).
@@ -69,6 +93,7 @@ Headers:
 Odoo loads addon routes only after it has selected a database. On a multi-db instance, use a hostname `dbfilter` (`%d` / `%h`), a monodb deployment, or an existing session. `X-Odoo-Database` is then checked against that filtered list.
 
 Body object:
+
 - `ids`: list of integers (default `[]`)
 - `context`: object (default `{}`). `su` and `uid` are ignored.
 - remaining keys are method kwargs
@@ -77,7 +102,7 @@ Body object:
 
 Recordset results are **always** returned as a list of ids.
 
-HTTP codes: 200, 400 invalid JSON, 401 auth, 403 forbidden/private, 404 missing model/method, 415 missing or non-JSON Content-Type, 422 user/validation/bind errors, 429 rate limit. A POST to `/json/2` requires `Content-Type: application/json` (optional charset is accepted).
+HTTP codes: 200, 400 invalid JSON, 401 auth, 403 forbidden/private, 404 missing model/method, 415 missing or non-JSON Content-Type, 422 user/validation/bind errors, 429 rate limit.
 
 ### search_read
 
@@ -160,20 +185,6 @@ These routes require a valid Bearer API key:
 
 ---
 
-## Migrating from 2.1.0
-
-Upgrade the module so Odoo runs the `17.0.18.2.2` migration. The marketing version remains 2.2.0. Integrators must adapt to these contract changes:
-
-- `create` requires `vals_list` (a list of objects). A flat field dict is rejected.
-- Recordset results are always a list of ids.
-- JSON-RPC password authentication is disabled unless `jsonrpc2.allow_password_auth` is set to `True` or `1`.
-- ORM methods are restricted to the global public allowlist. Technical models (`ir.*`, `jsonrpc2.*`, `bus.*` and infrastructure models) are denied unless listed on the key.
-- Documentation moved to authenticated `/jsonrpc2/...` routes and requires a Bearer API key.
-- `POST /json/2` requires `Content-Type: application/json` (optional charset). A missing or non-JSON Content-Type returns HTTP 415.
-- Existing API keys keep working. No key rotation is required.
-
----
-
 ## Tests
 
 ```bash
@@ -182,6 +193,14 @@ odoo-bin -d your_test_db -i odoo_rpc_to_json_2 --test-enable --stop-after-init -
 
 ---
 
+## Changelog
+
+See [CHANGELOG.md](CHANGELOG.md).
+
+---
+
 ## License
 
 LGPL-3. See [LICENSE](LICENSE).
+
+Maintainer: David Carreres Gómez ([carreres.es](https://carreres.es), <david@carreres.es>)
