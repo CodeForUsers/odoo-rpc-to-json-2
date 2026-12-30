@@ -1,84 +1,86 @@
-# JSON/2 API Compatibility Layer — Odoo 19 Standard for Odoo 16, 17 & 18
+# JSON/2 API Compatibility Layer — Odoo 16.0
 
-This module implements the **JSON/2 API** and **JSON-RPC 2.0** specification from **Odoo 19** as a
-drop-in compatibility layer for **Odoo 16.0, 17.0, and 18.0 (Community Edition)** with advanced security and developer tools.
+This branch implements a JSON/2 REST API and a JSON-RPC 2.0 envelope for **Odoo 16.0**.
+The REST contract follows Odoo 19 `/json/2` so integrations can use `ids`, `context` and `vals_list`.
 
-Modern integrations written against Odoo 19 will work on your current instance without any code changes —
-and without touching the legacy XML-RPC protocol.
+Other version branches:
+
+- [17.0](https://github.com/CodeForUsers/odoo-rpc-to-json-2/tree/17.0)
+- [18.0](https://github.com/CodeForUsers/odoo-rpc-to-json-2/tree/18.0)
 
 ---
 
-## ✨ Features
+## Features
 
 | Feature | Details |
 |---|---|
-| **REST Endpoint** | `POST /json/2/<model>/<method>` — identical to Odoo 19 |
-| **JSON-RPC 2.0 Envelope** | `POST /jsonrpc2` — classic wrapper for backward compatibility |
-| **Bearer Token Auth** | `Authorization: Bearer <api_key>` header |
-| **Multi-DB Support** | `X-Odoo-Database: <db>` header |
-| **SHA-256 Key Storage** | API keys are stored as SHA-256 hashes (never in plain text) |
-| **High Performance** | Direct hash indexing for O(1) instantaneous key lookup |
-| **Model Restrictions** | Restrict API keys to specific models (e.g. only `res.partner`) |
-| **Method Restrictions** | Restrict API keys to specific ORM methods (e.g. `search_read,read`) |
-| **IP Whitelisting & CIDR** | Restrict API keys to specific IP addresses or subnets (e.g. `10.0.0.0/24`) |
-| **Rate Limiting** | Configurable max requests per minute, hour, or day (returns HTTP 429) |
-| **CORS & Preflight** | Native `OPTIONS` support for browser SPAs (React, Vue, etc.) |
-| **OpenAPI 3.0 Spec** | `GET /json/2/openapi.json` for Swagger UI and client generation |
-| **Postman Collection** | `GET /json/2/postman_collection.json` ready to import |
-| **Audit Logs & Cleanup** | Execution duration (ms), IP, user, and automated daily log pruning cron |
-| **Unit Test Suite** | Full test coverage in `odoo_rpc_to_json_2/tests/` |
-| **Bilingual UI** | Full English + Spanish (`es`) translations |
+| REST endpoint | `POST /json/2/<model>/<method>` |
+| JSON-RPC 2.0 | `POST /jsonrpc2` with `api_key` in `params` |
+| Bearer auth | `Authorization: Bearer <api_key>` |
+| Database selection | `request.db`, then filtered db list; `X-Odoo-Database` only if allowed |
+| API keys | SHA-256 hashes, shown once at creation |
+| Restrictions | Models, methods, IP/CIDR, per-key rate limits |
+| Password auth | Disabled unless `jsonrpc2.allow_password_auth` is true |
+| CORS | Off by default; set `jsonrpc2.cors_origins` |
+| Docs | Authenticated routes under `/jsonrpc2/` |
+| Audit | Request logs with daily cleanup |
 
 ---
 
-## 📦 Installation
+## Installation
 
-1. Place the `odoo_rpc_to_json_2` folder inside your Odoo `addons` directory.
-2. Restart the Odoo service:
-   ```bash
-   sudo systemctl restart odoo
-   # or for development:
-   ./odoo-bin -d your_db --addons-path=addons,modules
-   ```
-3. Enable **Developer Mode** in Odoo (`Settings → General Settings → Developer Tools`).
-4. Go to **Apps**, click **Update App List**, search for `JSON/2 API`, and click **Install**.
-
-> **Requirements:** No external Python packages needed. All dependencies (`hmac`, `hashlib`, `secrets`, `ipaddress`, `json`, `logging`) are part of the Python standard library included with Odoo.
+1. Place `odoo_rpc_to_json_2` on the Odoo 16.0 addons path.
+2. Update the Apps list and install **JSON/2 API**.
+3. The module version is `16.0.18.2.2.0` so Odoo 16 treats this release as an upgrade from the previously shipped `18.0.2.1.0`.
 
 ---
 
-## 🚀 How to Use
+## Migrating from 2.1.0
 
-### Step 1 — Generate an API Key
-
-1. Navigate to **JSON-RPC 2.0 › Generate API Key** in the Odoo top menu.
-2. Select the **User** whose ACL rules the key will inherit.
-3. Enter a descriptive **name** (e.g. `"Shopify Connector"`).
-4. Optionally configure:
-   - **Expiry Date**: Temporary token expiration.
-   - **Allowed Models**: Restrict key access to specific models.
-   - **Allowed Methods**: Restrict key access to specific ORM methods (`search_read,read,create`).
-   - **Allowed IPs**: Whitelist static IPs or CIDR subnets (`192.168.1.50, 10.0.0.0/24`).
-   - **Rate Limiting**: Max allowed requests per minute/hour/day.
-5. Click **Generate Key** — copy the key immediately, it is shown **only once**.
-
-> Manage existing keys at **JSON-RPC 2.0 › API Keys**. Archive a key to instantly revoke access.
+- `create` requires `vals_list` (a list of objects). A flat field dict is rejected.
+- Recordset results are always returned as a list of ids.
+- JSON-RPC password authentication is disabled unless `jsonrpc2.allow_password_auth` is enabled.
+- Only methods in the global ORM allowlist can be called. Technical models (`ir.*`, `jsonrpc2.*`, `bus.*` and infrastructure models) are denied unless listed on the key and allowed by ACL.
+- Documentation moved to authenticated `/jsonrpc2/...` routes and requires `Authorization: Bearer <api_key>`.
+- `POST /json/2` requires `Content-Type: application/json` (optional charset is accepted). Missing or other media types return HTTP 415.
+- Existing API keys keep working.
 
 ---
 
-### Step 2 — REST Endpoint `/json/2/` (Odoo 19 style)
+## Generate an API key
 
-**Required headers:**
+1. Open **JSON-RPC 2.0 › Generate API Key**.
+2. Non-managers can only create keys for themselves.
+3. Copy the key immediately. It is stored only as a hash.
+
+---
+
+## REST `/json/2/` (Odoo 19 contract)
+
+Headers:
 
 | Header | Value |
 |---|---|
 | `Content-Type` | `application/json` |
 | `Authorization` | `Bearer <YOUR_API_KEY>` |
-| `X-Odoo-Database` | `<your_db>` *(optional if single-db)* |
+| `X-Odoo-Database` | `<your_db>` when the instance exposes more than one database |
 
-**The request body** is sent as a flat JSON object with the method arguments:
+Odoo loads addon routes only after it has selected a database. On a multi-db instance, use a hostname `dbfilter` (`%d` / `%h`), a monodb deployment, or an existing session. `X-Odoo-Database` is then checked against that filtered list.
 
-#### Search records (`search_read`)
+`Content-Type` must be `application/json`. A missing or different media type returns HTTP 415.
+
+The body is a JSON object:
+
+- `ids`: list of integers, default `[]`
+- `context`: object, default `{}`
+- remaining keys are method kwargs
+
+`create` requires `vals_list` (a list of objects). A flat field dict is rejected.
+
+Recordset results are always returned as a list of ids.
+
+### search_read
+
 ```bash
 curl -X POST https://your-odoo.com/json/2/res.partner/search_read \
   -H "Content-Type: application/json" \
@@ -86,25 +88,27 @@ curl -X POST https://your-odoo.com/json/2/res.partner/search_read \
   -H "X-Odoo-Database: your_db" \
   -d '{
     "domain": [["is_company", "=", true]],
-    "fields": ["name", "email", "phone"],
-    "limit": 5
+    "fields": ["name", "email"],
+    "limit": 5,
+    "context": {}
   }'
 ```
 
-#### Create a record (`create`)
+### create
+
 ```bash
 curl -X POST https://your-odoo.com/json/2/res.partner/create \
   -H "Content-Type: application/json" \
   -H "Authorization: Bearer jrpc2_your_key_here" \
   -H "X-Odoo-Database: your_db" \
   -d '{
-    "name": "Integration Partner S.L.",
-    "email": "api@integration.com",
-    "is_company": true
+    "vals_list": [{"name": "Integration Partner", "email": "api@example.com"}],
+    "context": {}
   }'
 ```
 
-#### Write / update a record (`write`)
+### write
+
 ```bash
 curl -X POST https://your-odoo.com/json/2/res.partner/write \
   -H "Content-Type: application/json" \
@@ -112,84 +116,70 @@ curl -X POST https://your-odoo.com/json/2/res.partner/write \
   -H "X-Odoo-Database: your_db" \
   -d '{
     "ids": [42],
-    "vals": {"phone": "+34 600 000 000"}
+    "vals": {"phone": "+34 600 000 000"},
+    "context": {}
   }'
 ```
 
-#### Delete records (`unlink`)
+---
+
+## JSON-RPC `/jsonrpc2`
+
+Send the API key in `params.api_key`. Password authentication is disabled by default.
+
 ```bash
-curl -X POST https://your-odoo.com/json/2/res.partner/unlink \
+curl -X POST https://your-odoo.com/jsonrpc2 \
   -H "Content-Type: application/json" \
-  -H "Authorization: Bearer jrpc2_your_key_here" \
-  -H "X-Odoo-Database: your_db" \
   -d '{
-    "ids": [42]
+    "jsonrpc": "2.0",
+    "method": "call",
+    "id": 1,
+    "params": {
+      "db": "your_db",
+      "api_key": "jrpc2_your_key_here",
+      "model": "res.partner",
+      "method": "search_read",
+      "args": [[]],
+      "kwargs": {"fields": ["name"], "limit": 5}
+    }
   }'
 ```
 
 ---
 
-### Step 3 — Python Client Example
+## Documentation endpoints
 
-```python
-import requests
+These routes require a valid Bearer API key:
 
-BASE_URL = "https://your-odoo.com"
-API_KEY = "jrpc2_your_api_key_here"
-DATABASE = "your_db"
+- `GET /jsonrpc2/docs`
+- `GET /jsonrpc2/schema/<model>`
+- `GET /jsonrpc2/models`
+- `GET /jsonrpc2/openapi.json`
+- `GET /jsonrpc2/postman_collection.json`
 
-headers = {
-    "Authorization": f"Bearer {API_KEY}",
-    "X-Odoo-Database": DATABASE,
-    "Content-Type": "application/json"
-}
-
-# Search partners
-response = requests.post(
-    f"{BASE_URL}/json/2/res.partner/search_read",
-    headers=headers,
-    json={
-        "domain": [["is_company", "=", True]],
-        "fields": ["id", "name", "email"],
-        "limit": 10
-    }
-)
-
-if response.status_code == 200:
-    partners = response.json()
-    print(f"Found {len(partners)} partners:")
-    for p in partners:
-        print(f" - [{p['id']}] {p['name']} ({p.get('email', '')})")
-else:
-    print(f"Error {response.status_code}:", response.json())
-```
+Unmatched `/json/2` paths return a JSON 404.
 
 ---
 
-### Step 4 — Interactive Documentation & Schema Introspector
+## Security notes
 
-The module automatically exposes live documentation and introspection endpoints:
-
-- **Interactive API Documentation & Swagger UI**: `GET https://your-odoo.com/json/2/docs`
-- **Dynamic Model Schema & Payloads**: `GET https://your-odoo.com/json/2/schema/<model_name>` *(e.g. `/json/2/schema/res.partner`)*
-- **List Accessible Models**: `GET https://your-odoo.com/json/2/models`
-- **OpenAPI 3.0 Specification**: `GET https://your-odoo.com/json/2/openapi.json`
-- **Postman Collection**: `GET https://your-odoo.com/json/2/postman_collection.json`
+- Only methods in the global ORM allowlist can be called, and `get_public_method` must accept them.
+- A key can restrict models and methods; it cannot expand the global allowlist.
+- Models starting with `ir.`, `jsonrpc2.` or `bus.`, plus infrastructure models such as `res.users.apikeys`, are denied unless listed on the key and allowed by ACL.
+- Client IP is taken from `remote_addr`. Forwarded headers are ignored.
+- Inactive users cannot authenticate.
+- Password authentication stays off until `jsonrpc2.allow_password_auth` is enabled.
 
 ---
 
-## 🧪 Running Unit Tests
-
-Run the automated test suite with the Odoo CLI:
+## Tests
 
 ```bash
-./odoo-bin -c odoo.conf -d your_test_db -i odoo_rpc_to_json_2 --test-enable --stop-after-init
+./odoo-bin -d your_test_db -i odoo_rpc_to_json_2 --test-enable --stop-after-init --workers=0
 ```
 
 ---
 
-## 📄 License & Maintainer
+## License
 
-- **License**: LGPL-3
-- **Author & Maintainer**: David Carreres Gómez (<david@carreres.es>)
-- **Website**: [https://www.carreres.es/](https://www.carreres.es/)
+LGPL-3. See [LICENSE](LICENSE).

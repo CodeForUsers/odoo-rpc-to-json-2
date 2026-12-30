@@ -1,0 +1,46 @@
+name: Test 16.0
+
+on:
+  push:
+    branches:
+      - '16.0'
+  pull_request:
+    branches:
+      - '16.0'
+
+jobs:
+  odoo-tests:
+    runs-on: ubuntu-latest
+    services:
+      db:
+        image: postgres:15
+        env:
+          POSTGRES_USER: odoo
+          POSTGRES_PASSWORD: odoo
+          POSTGRES_DB: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install module and run tests
+        run: |
+          docker run --rm \
+            --network host \
+            -v "${{ github.workspace }}:/mnt/extra-addons:ro" \
+            -e HOST=127.0.0.1 \
+            -e USER=odoo \
+            -e PASSWORD=odoo \
+            odoo:16.0 \
+            odoo --addons-path=/mnt/extra-addons \
+            -d odoo_json2_test \
+            -i odoo_rpc_to_json_2 \
+            --test-enable \
+            --test-tags=/odoo_rpc_to_json_2 \
+            --stop-after-init \
+            --workers=0 \
+            --db-filter=^odoo_json2_test$

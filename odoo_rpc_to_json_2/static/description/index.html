@@ -11,7 +11,7 @@
             JSON/2 API &amp; JSON-RPC 2.0
         </h2>
         <h3 style="font-size: 17px; font-weight: 600; color: #a5b4fc; margin: 0 0 16px;">
-            Odoo 19 API Compatibility Layer for Odoo 16, 17 and 18
+            Odoo 19 API Compatibility Layer for Odoo 16.0
         </h3>
 
         <p style="font-size: 14px; color: #d1d5db; max-width: 750px; margin: 0 auto 20px; line-height: 1.7;">
@@ -40,7 +40,7 @@
                 <div style="font-size: 24px; margin-bottom: 10px;">&#9889;</div>
                 <h4 style="font-size: 16px; font-weight: 700; color: #111827; margin: 0 0 8px;">Odoo 19 REST Interface</h4>
                 <p style="font-size: 13px; color: #4b5563; margin: 0; line-height: 1.6;">
-                    Direct mapping to ORM methods via <span style="background-color: #e5e7eb; color: #111827; padding: 1px 4px; border-radius: 3px; font-size: 12px; font-family: monospace;">/json/2/&lt;model&gt;/&lt;method&gt;</span>. Returns standard JSON with semantic HTTP status codes (200, 400, 401, 403, 429, 500).
+                    REST mapping via <span style="background-color: #e5e7eb; color: #111827; padding: 1px 4px; border-radius: 3px; font-size: 12px; font-family: monospace;">/json/2/&lt;model&gt;/&lt;method&gt;</span> using the Odoo 19 body contract (<span style="font-family: monospace;">ids</span>, <span style="font-family: monospace;">context</span>, <span style="font-family: monospace;">vals_list</span>). HTTP codes include 200, 400, 401, 403, 404, 422, 429 and 500.
                 </p>
             </td>
             <td style="width: 50%; vertical-align: top; background-color: #f9fafb; border: 1px solid #e5e7eb; border-radius: 12px; padding: 22px;">
@@ -63,7 +63,7 @@
                 <div style="font-size: 24px; margin-bottom: 10px;">&#128736;</div>
                 <h4 style="font-size: 16px; font-weight: 700; color: #111827; margin: 0 0 8px;">CORS, OpenAPI &amp; Postman</h4>
                 <p style="font-size: 13px; color: #4b5563; margin: 0; line-height: 1.6;">
-                    Full CORS &amp; OPTIONS preflight for SPAs. Includes ready-to-import OpenAPI 3.0 (<span style="background-color: #e5e7eb; color: #111827; padding: 1px 4px; border-radius: 3px; font-size: 12px; font-family: monospace;">/openapi.json</span>) and Postman (<span style="background-color: #e5e7eb; color: #111827; padding: 1px 4px; border-radius: 3px; font-size: 12px; font-family: monospace;">/postman_collection.json</span>) exports.
+                    Optional CORS from <span style="font-family: monospace;">jsonrpc2.cors_origins</span>. Authenticated OpenAPI and Postman exports live under <span style="font-family: monospace;">/jsonrpc2/</span>.
                 </p>
             </td>
         </tr>
@@ -185,7 +185,7 @@ curl -X POST https://your-odoo.com/json/2/res.partner/create \
   -H "Content-Type: application/json" \
   -H "Authorization: Bearer jrpc2_your_api_key" \
   -H "X-Odoo-Database: your_db" \
-  -d '{"name": "Integration Corp", "email": "api@example.com"}'
+  -d '{"vals_list": [{"name": "Integration Corp", "email": "api@example.com"}], "context": {}}'
         </pre>
     </div>
 
@@ -223,13 +223,13 @@ print("Data:", response.json())
         <pre style="margin: 0; font-size: 12px; line-height: 1.7;">
 curl -X POST https://your-odoo.com/jsonrpc2 \
   -H "Content-Type: application/json" \
-  -H "Authorization: Bearer jrpc2_your_api_key" \
   -d '{
     "jsonrpc": "2.0",
     "method": "call",
     "id": 1,
     "params": {
       "db": "your_db",
+      "api_key": "jrpc2_your_api_key",
       "model": "res.partner",
       "method": "search_read",
       "args": [[]],
@@ -286,7 +286,7 @@ curl -X POST https://your-odoo.com/jsonrpc2 \
             Compatibility &amp; Support
         </h4>
         <p style="font-size: 14px; color: #d1d5db; margin: 0 0 14px; line-height: 1.6;">
-            Odoo 16.0, 17.0, 18.0 (Community Edition). Only requires the standard <span style="font-family: monospace; color: #67e8f9;">base</span> module.
+            Odoo 16.0 Community Edition. Only requires the standard <span style="font-family: monospace; color: #67e8f9;">base</span> module. Password authentication on /jsonrpc2 is disabled by default.
         </p>
         <p style="font-size: 13px; color: #9ca3af; margin: 0;">
             License: <strong style="color: #ffffff;">LGPL-3</strong>

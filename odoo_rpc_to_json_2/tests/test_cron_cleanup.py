@@ -6,6 +6,12 @@ from odoo.tests.common import TransactionCase
 
 class TestCronCleanup(TransactionCase):
 
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.registry.enter_test_mode(cls.cr)
+        cls.addClassCleanup(cls.registry.leave_test_mode)
+
     def setUp(self):
         super().setUp()
         self.ApiLog = self.env['jsonrpc2.api.log']

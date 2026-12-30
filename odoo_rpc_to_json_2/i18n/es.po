@@ -4,7 +4,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Odoo Server 16.0\n"
+"Project-Id-Version: odoo_rpc_to_json_2 16.0\n"
 "Report-Msgid-Bugs-To: \n"
 "PO-Revision-Date: 2026-05-23 10:00+0000\n"
 "Last-Translator: David Carreres Gómez <david@carreres.es>\n"
@@ -446,3 +446,36 @@ msgstr "Tu Clave API"
 #: model_terms:ir.ui.view,arch_db:odoo_rpc_to_json_2.view_jsonrpc2_api_log_tree
 msgid "ms"
 msgstr "ms"
+
+#. module: odoo_rpc_to_json_2
+#: model:ir.model.fields,field_description:odoo_rpc_to_json_2.field_jsonrpc2_api_log__api_key_id
+msgid "API Key"
+msgstr "Clave API"
+
+#. module: odoo_rpc_to_json_2
+#: model:ir.model.fields,field_description:odoo_rpc_to_json_2.field_jsonrpc2_api_key__rate_limit_count
+msgid "Rate Limit Count"
+msgstr "Contador de límite de peticiones"
+
+#. module: odoo_rpc_to_json_2
+#: model:ir.model.fields,field_description:odoo_rpc_to_json_2.field_jsonrpc2_api_key__rate_limit_window_start
+msgid "Rate Limit Window Start"
+msgstr "Inicio de ventana del límite de peticiones"
+
+#. module: odoo_rpc_to_json_2
+#. odoo-python
+#: code:addons/odoo_rpc_to_json_2/models/api_key.py:0
+msgid "You can only generate API keys for yourself."
+msgstr "Solo puede generar claves API para sí mismo."
+
+#. module: odoo_rpc_to_json_2
+#. odoo-python
+#: code:addons/odoo_rpc_to_json_2/models/api_key.py:0
+msgid "Only managers can change the owner of an API key."
+msgstr "Solo los managers pueden cambiar el propietario de una clave API."
+
+#. module: odoo_rpc_to_json_2
+#. odoo-python
+#: code:addons/odoo_rpc_to_json_2/models/api_key.py:0
+msgid "Save your API Key"
+msgstr "Guarde su clave API"

@@ -2,16 +2,17 @@
 
 from datetime import timedelta
 import logging
-from odoo import models, fields, api
+
+from odoo import api, fields, models
 
 _logger = logging.getLogger(__name__)
 
 
 class JsonRpc2ApiLog(models.Model):
-    """Registro de auditoría para cada llamada JSON-RPC 2.0 y REST procesada por el módulo.
+    """Audit log for JSON/2 REST and JSON-RPC 2.0 calls.
 
-    Los registros son creados por la capa de servicio y son de solo lectura desde la
-    interfaz de Odoo. Se incluye una acción planificada para purgar entradas antiguas.
+    Rows are created by the service layer and are read-only in the UI.
+    A scheduled action purges entries older than the retention period.
     """
 
     _name = 'jsonrpc2.api.log'
@@ -19,13 +20,19 @@ class JsonRpc2ApiLog(models.Model):
     _order = 'create_date desc'
     _rec_name = 'summary'
 
-    # -- Metadatos de la petición ------------------------------------------
     database = fields.Char(string='Database', readonly=True, index=True)
     user_id = fields.Many2one(
         'res.users',
         string='User',
         readonly=True,
         index=True,
+    )
+    api_key_id = fields.Many2one(
+        'jsonrpc2.api.key',
+        string='API Key',
+        readonly=True,
+        index=True,
+        ondelete='set null',
     )
     auth_method = fields.Selection(
         [('password', 'Password'), ('api_key', 'API Key')],
@@ -34,7 +41,6 @@ class JsonRpc2ApiLog(models.Model):
         index=True,
     )
 
-    # -- Campos JSON-RPC ----------------------------------------------------
     jsonrpc_id = fields.Char(
         string='Request ID',
         readonly=True,
@@ -57,7 +63,6 @@ class JsonRpc2ApiLog(models.Model):
         index=True,
     )
 
-    # -- Resultado / error --------------------------------------------------
     state = fields.Selection(
         [('success', 'Success'), ('error', 'Error')],
         string='Result',
@@ -71,19 +76,13 @@ class JsonRpc2ApiLog(models.Model):
         digits=(12, 2),
     )
 
-    # -- Resumen calculado --------------------------------------------------
     summary = fields.Char(
         string='Summary',
         compute='_compute_summary',
         store=True,
     )
 
-    # -- Info del cliente ---------------------------------------------------
     client_ip = fields.Char(string='Client IP', readonly=True, index=True)
-
-    # ------------------------------------------------------------------
-    # Campos Calculados
-    # ------------------------------------------------------------------
 
     def _compute_summary(self):
         for rec in self:
@@ -94,16 +93,9 @@ class JsonRpc2ApiLog(models.Model):
                 parts.append(rec.model_method)
             rec.summary = ' → '.join(parts)
 
-    # ------------------------------------------------------------------
-    # Limpieza Automática (Cron)
-    # ------------------------------------------------------------------
-
     @api.model
     def _cron_cleanup_logs(self):
-        """Purga registros de logs más antiguos que los días configurados.
-
-        Configurable mediante el parámetro del sistema 'jsonrpc2.log_retention_days' (por defecto: 30 días).
-        """
+        """Purge log rows older than jsonrpc2.log_retention_days (default: 30)."""
         param_value = self.env['ir.config_parameter'].sudo().get_param(
             'jsonrpc2.log_retention_days', '30'
         )
@@ -121,6 +113,8 @@ class JsonRpc2ApiLog(models.Model):
         old_logs = self.search(domain)
         count = len(old_logs)
         if count:
-            _logger.info('Purging %d API logs older than %d days (%s)',
-                         count, retention_days, cutoff_date)
+            _logger.info(
+                'Purging %d API logs older than %d days (%s)',
+                count, retention_days, cutoff_date,
+            )
             old_logs.unlink()
