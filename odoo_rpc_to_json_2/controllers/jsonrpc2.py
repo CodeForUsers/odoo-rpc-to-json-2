@@ -232,6 +232,10 @@ class JsonRpc2DocsController(http.Controller):
             </p>
         </div>
         <div class="card">
+            <h2>Upgrade warning</h2>
+            <p>Version 2.2.0 is not a drop-in replacement for 2.1.0. Existing API keys keep working, but clients written for 2.1.0 must send the new contract: <code>vals_list</code> on create, recordset results as a list of ids, password authentication disabled by default, ORM allowlist, authenticated <code>/jsonrpc2/...</code> docs, and <code>Content-Type: application/json</code> on <code>POST /json/2</code>.</p>
+        </div>
+        <div class="card">
             <h2>Inspect a model schema</h2>
             <p>
                 <input type="text" id="model-input" placeholder="res.partner" value="res.partner">

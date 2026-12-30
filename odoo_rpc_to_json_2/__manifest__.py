@@ -5,6 +5,11 @@
     'summary': 'Exposes Odoo 19 compatible /json/2 and /jsonrpc2 endpoints in Odoo 16 with advanced security',
 
     'description': """
+        Upgrade warning: 2.2.0 is not a drop-in replacement for 2.1.0.
+        Existing API keys keep working, but clients written for 2.1.0 must
+        send vals_list, accept id lists, use Bearer authentication, and set
+        Content-Type application/json.
+
         Module that exposes two external API endpoints compatible with
         the Odoo 19 schema:
 
