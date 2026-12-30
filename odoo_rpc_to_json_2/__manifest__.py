@@ -41,7 +41,7 @@
 
     'author': 'David Carreres Gómez',
     'maintainer': 'David Carreres Gómez',
-    'website': 'https://www.carreres.es/',
+    'website': 'https://carreres.es',
     'support': 'david@carreres.es',
 
     'category': 'Technical',
