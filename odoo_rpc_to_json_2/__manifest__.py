@@ -45,7 +45,7 @@
     'support': 'david@carreres.es',
 
     'category': 'Technical',
-    'version': '18.0.2.2.0',
+    'version': '18.0.18.2.2',
     'license': 'LGPL-3',
 
     'images': [

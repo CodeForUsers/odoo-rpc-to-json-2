@@ -4,7 +4,7 @@ All notable changes to `odoo-rpc-to-json-2` are documented in this file.
 
 ## [2.2.0] - 2026-12-30
 
-Marketing version `2.2.0`. On Odoo 18 the technical module version is `18.0.2.2.0`, which upgrades existing installs of `18.0.2.1.0`.
+Marketing version `2.2.0`. On Odoo 18 the technical module version is `18.0.18.2.2`, which upgrades existing installs of `18.0.2.1.0` and `18.0.2.2.0`. Every series uses the same technical suffix `18.2.2`.
 
 ### Breaking changes (migrating from 2.1.0)
 
@@ -22,7 +22,7 @@ Marketing version `2.2.0`. On Odoo 18 the technical module version is `18.0.2.2.
 - Database resolution through `dbfilter` / `request.db`, without `list_dbs(force=True)`.
 - Global ORM allowlist based on `get_public_method`. Keys can only restrict methods.
 - Per-key rate-limit counters, independent from the audit log and incremented atomically with `SELECT ... FOR UPDATE`.
-- Migration `migrations/18.0.2.2.0/end-migrate.py` assigns the JSON-RPC 2.0 User group to internal users.
+- Migration `migrations/18.0.18.2.2/end-migrate.py` assigns the JSON-RPC 2.0 User group to internal users.
 - `api_key_id` on `jsonrpc2.api.log`.
 - Optional acceptance of native `res.users.apikeys` when that model exists.
 - System parameters `jsonrpc2.allow_password_auth` (disabled by default) and `jsonrpc2.cors_origins`.

@@ -15,11 +15,11 @@ Use the branch that matches your Odoo series:
 
 | Odoo | Branch | Module version |
 |---|---|---|
-| 16.0 | [16.0](https://github.com/CodeForUsers/odoo-rpc-to-json-2/tree/16.0) | `16.0.18.2.2.0` |
+| 16.0 | [16.0](https://github.com/CodeForUsers/odoo-rpc-to-json-2/tree/16.0) | `16.0.18.2.2` |
 | 17.0 | [17.0](https://github.com/CodeForUsers/odoo-rpc-to-json-2/tree/17.0) | `17.0.18.2.2` |
-| 18.0 | [18.0](https://github.com/CodeForUsers/odoo-rpc-to-json-2/tree/18.0) | `18.0.2.2.0` |
+| 18.0 | [18.0](https://github.com/CodeForUsers/odoo-rpc-to-json-2/tree/18.0) | `18.0.18.2.2` |
 
-Marketing version: **2.2.0**. The default GitHub branch is `18.0`.
+Marketing version: **2.2.0**. Every branch uses the same technical suffix `18.2.2`. The default GitHub branch is `18.0`.
 
 ---
 
@@ -47,7 +47,7 @@ Marketing version: **2.2.0**. The default GitHub branch is `18.0`.
 2. Update the app list and install **JSON/2 API**.
 3. Internal users receive the JSON-RPC 2.0 User group. Managers can administer all keys.
 
-No extra Python packages are required. On Odoo 18 the technical module version is `18.0.2.2.0`. Existing installs of `18.0.2.1.0` upgrade to this version.
+No extra Python packages are required. On Odoo 18 the technical module version is `18.0.18.2.2`. Existing installs of `18.0.2.1.0` and `18.0.2.2.0` upgrade to this version.
 
 ---
 
