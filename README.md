@@ -1,5 +1,7 @@
 # JSON/2 API Compatibility Layer — Odoo 18.0
 
+> **Warning:** upgrading from 2.1.0 keeps existing API keys, but clients written for 2.1.0 will fail until they send the 2.2.0 contract. See [Migrating from 2.1.0](#migrating-from-210).
+
 This branch implements a JSON/2 REST API and a JSON-RPC 2.0 envelope for **Odoo 18.0**.
 The REST contract follows Odoo 19 `/json/2` so integrations can target the same request shape:
 `ids`, `context`, method kwargs, `vals_list` for `create`, and list responses for recordsets.

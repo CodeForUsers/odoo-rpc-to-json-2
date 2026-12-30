@@ -49,6 +49,10 @@ _DOCS_HTML = """<!DOCTYPE html>
     </div>
     <main>
         <section>
+            <h2>Upgrade warning</h2>
+            <p>Version 2.2.0 is not a drop-in replacement for 2.1.0. Existing API keys keep working, but clients written for 2.1.0 must send the new contract: <code>vals_list</code> on create, recordset results as a list of ids, password authentication disabled by default, ORM allowlist, authenticated <code>/jsonrpc2/...</code> docs, and <code>Content-Type: application/json</code> on <code>POST /json/2</code>.</p>
+        </section>
+        <section>
             <h2>Authentication</h2>
             <p>Send <code>Authorization: Bearer &lt;api_key&gt;</code>. Documentation endpoints also require a valid API key.</p>
             <div class="row">
