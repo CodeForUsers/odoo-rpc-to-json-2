@@ -15,11 +15,11 @@ Use the branch that matches your Odoo series:
 
 | Odoo | Branch | Module version |
 |---|---|---|
-| 16.0 | [16.0](https://github.com/CodeForUsers/odoo-rpc-to-json-2/tree/16.0) | `16.0.18.2.2.0` |
+| 16.0 | [16.0](https://github.com/CodeForUsers/odoo-rpc-to-json-2/tree/16.0) | `16.0.18.2.2` |
 | 17.0 | [17.0](https://github.com/CodeForUsers/odoo-rpc-to-json-2/tree/17.0) | `17.0.18.2.2` |
-| 18.0 | [18.0](https://github.com/CodeForUsers/odoo-rpc-to-json-2/tree/18.0) | `18.0.2.2.0` |
+| 18.0 | [18.0](https://github.com/CodeForUsers/odoo-rpc-to-json-2/tree/18.0) | `18.0.18.2.2` |
 
-Marketing version: **2.2.0**.
+Marketing version: **2.2.0**. Every branch uses the same technical suffix `18.2.2`.
 
 ---
 
@@ -44,7 +44,7 @@ Marketing version: **2.2.0**.
 
 1. Place `odoo_rpc_to_json_2` on the Odoo 16.0 addons path.
 2. Update the Apps list and install **JSON/2 API**.
-3. The module version is `16.0.18.2.2.0` so Odoo 16 treats this release as an upgrade from the previously shipped `18.0.2.1.0`.
+3. The module version is `16.0.18.2.2` so Odoo 16 treats this release as an upgrade from the previously shipped `18.0.2.1.0`.
 
 No extra Python packages are required. The module depends only on `base`.
 
