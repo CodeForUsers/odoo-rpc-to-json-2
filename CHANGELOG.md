@@ -4,7 +4,7 @@ All notable changes to `odoo-rpc-to-json-2` are documented in this file.
 
 ## [2.2.0] - 2026-12-30
 
-Marketing version `2.2.0`. On Odoo 17 the technical module version is `17.0.18.2.2`, because Odoo 17 rejects versions with more than three numbers after the series.
+Marketing version `2.2.0`. On Odoo 17 the technical module version is `17.0.18.2.2`. Every series uses the same technical suffix `18.2.2`. Odoo 17 rejects versions with more than three numbers after the series.
 
 ### Breaking changes (migrating from 2.1.0)
 
