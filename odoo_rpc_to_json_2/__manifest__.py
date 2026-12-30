@@ -2,34 +2,37 @@
 {
     'name': "JSON/2 API – Odoo 19 Compatibility Layer",
 
-    'summary': "Exposes Odoo 19 compatible /json/2 and /jsonrpc2 endpoints in Odoo 16/17/18 with advanced security",
+    'summary': "Exposes Odoo 19 compatible /json/2 and /jsonrpc2 endpoints in Odoo 17 with advanced security",
 
     'description': """
-        Module that exposes two external API endpoints compatible with 
+        Module that exposes two external API endpoints compatible with
         the Odoo 19 schema:
 
         1. **POST /json/2/<model>/<method>**
-           - Modern REST API identical to Odoo 19's /json/2.
+           - REST API matching the Odoo 19 /json/2 contract.
+           - Body keys: ids (list of integers), context (object), remaining keys are kwargs.
+           - create requires vals_list. Recordset results are always a list of ids.
            - Authentication via ``Authorization: Bearer <api_key>``.
-           - Database selection via ``X-Odoo-Database`` HTTP header.
-           - Responses with semantic HTTP codes (200/400/401/403/404/429/500).
+           - Database selection via ``X-Odoo-Database`` when the name is allowed by dbfilter.
+           - Responses with semantic HTTP codes (200/400/401/403/404/422/429/500).
 
         2. **POST /jsonrpc2**
            - JSON-RPC 2.0 compatibility layer (classic envelope).
-           - Authentication via credentials or API key in the JSON body.
+           - Authentication via API key in the JSON body.
+           - Password authentication is disabled by default.
 
         Security & Advanced Features:
         - API key comparison using timing-safe hmac.compare_digest with SHA-256 indexed lookup.
         - Granular model restriction per API key (allowed_model_ids).
-        - Granular method restriction per API key (allowed_methods).
-        - IP whitelisting with CIDR subnet support per API key (allowed_ips).
+        - Granular method restriction per API key (allowed_methods), limited to a global public ORM allowlist.
+        - Technical models (ir.*, jsonrpc2.*, bus.*, infrastructure models) denied unless listed on the key.
+        - IP whitelisting with CIDR subnet support per API key (allowed_ips). Client IP is remote_addr only.
         - Configurable rate limiting per API key (rate_limit_requests).
-        - Full CORS and OPTIONS preflight support for web dashboards and SPAs.
-        - OpenAPI 3.0 specification endpoint (/json/2/openapi.json).
-        - Postman Collection endpoint (/json/2/postman_collection.json).
+        - CORS only for origins listed in jsonrpc2.cors_origins (empty by default).
+        - Authenticated documentation endpoints under /jsonrpc2/.
         - Automated daily log cleanup action with configurable retention.
-        - Blocking of private methods (_method).
-        - Audit trail logging execution time (ms), caller IP, and error tracebacks.
+        - Blocking of private methods.
+        - Audit trail logging execution time (ms), caller IP, API key, and error messages.
     """,
 
     'author': "David Carreres Gómez",
@@ -38,7 +41,7 @@
     'support': "david@carreres.es",
 
     'category': 'Technical',
-    'version': '18.0.2.1.0',
+    'version': '17.0.18.2.2',
     'license': 'LGPL-3',
 
     'images': [

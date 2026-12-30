@@ -1,0 +1,47 @@
+name: Tests 17.0
+
+on:
+  push:
+    branches:
+      - "17.0"
+  pull_request:
+    branches:
+      - "17.0"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:15
+        env:
+          POSTGRES_USER: odoo
+          POSTGRES_PASSWORD: odoo
+          POSTGRES_DB: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Run Odoo 17 tests
+        run: |
+          docker run --rm --network host \
+            -v "${{ github.workspace }}:/mnt/extra-addons" \
+            -e HOST=127.0.0.1 \
+            -e USER=odoo \
+            -e PASSWORD=odoo \
+            odoo:17.0 \
+            odoo -d odoo_test \
+              -i odoo_rpc_to_json_2 \
+              --addons-path=/mnt/extra-addons,/usr/lib/python3/dist-packages/odoo/addons \
+              --test-enable \
+              --test-tags=/odoo_rpc_to_json_2 \
+              --stop-after-init \
+              --workers=0

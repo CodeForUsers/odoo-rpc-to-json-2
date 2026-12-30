@@ -1,33 +1,31 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
 
-    <!-- ============================================================
-         API Key Wizard – Form View & Action
-         ============================================================ -->
     <record id="view_jsonrpc2_api_key_wizard_form" model="ir.ui.view">
         <field name="name">jsonrpc2.api.key.wizard.form</field>
         <field name="model">jsonrpc2.api.key.wizard</field>
         <field name="arch" type="xml">
             <form string="Generate API Key">
                 <sheet>
-                    <group attrs="{'invisible': [('generated_key', '!=', False)]}">
+                    <group invisible="generated_key">
                         <group string="General Information">
                             <field name="name"/>
-                            <field name="user_id"/>
+                            <field name="user_id" groups="odoo_rpc_to_json_2.group_jsonrpc2_manager"/>
+                            <field name="user_id" readonly="1" groups="!odoo_rpc_to_json_2.group_jsonrpc2_manager"/>
                             <field name="expires_at"/>
                         </group>
                         <group string="Rate Limiting (Optional)">
                             <field name="rate_limit_requests"/>
-                            <field name="rate_limit_interval" attrs="{'invisible': [('rate_limit_requests', '&lt;=', 0)]}"/>
+                            <field name="rate_limit_interval" invisible="rate_limit_requests &lt;= 0"/>
                         </group>
                     </group>
-                    <group string="Access Restrictions (Optional)" attrs="{'invisible': [('generated_key', '!=', False)]}">
+                    <group string="Access Restrictions (Optional)" invisible="generated_key">
                         <field name="allowed_model_ids" widget="many2many_tags" placeholder="Leave empty for all accessible models..."/>
                         <field name="allowed_methods" placeholder="e.g. search_read,read,create (Leave empty for all methods)"/>
                         <field name="allowed_ips" placeholder="e.g. 192.168.1.50, 10.0.0.0/24 (Leave empty for any IP)"/>
                     </group>
-                    
-                    <div attrs="{'invisible': [('generated_key', '=', False)]}">
+
+                    <div invisible="not generated_key">
                         <div class="alert alert-warning" role="alert">
                             <strong>Important:</strong>
                             The full API key is shown below <b>only once</b>.
@@ -39,7 +37,7 @@
                     </div>
                 </sheet>
                 <footer>
-                    <button string="Generate Key" name="action_generate" type="object" class="btn-primary" attrs="{'invisible': [('generated_key', '!=', False)]}"/>
+                    <button string="Generate Key" name="action_generate" type="object" class="btn-primary" invisible="generated_key"/>
                     <button string="Close" class="btn-secondary" special="cancel"/>
                 </footer>
             </form>
@@ -53,9 +51,6 @@
         <field name="target">new</field>
     </record>
 
-    <!-- ============================================================
-         API Key – Tree View
-         ============================================================ -->
     <record id="view_jsonrpc2_api_key_tree" model="ir.ui.view">
         <field name="name">jsonrpc2.api.key.tree</field>
         <field name="model">jsonrpc2.api.key</field>
@@ -73,9 +68,6 @@
         </field>
     </record>
 
-    <!-- ============================================================
-         API Key – Form View
-         ============================================================ -->
     <record id="view_jsonrpc2_api_key_form" model="ir.ui.view">
         <field name="name">jsonrpc2.api.key.form</field>
         <field name="model">jsonrpc2.api.key</field>
@@ -83,12 +75,11 @@
             <form string="API Key" create="false">
                 <sheet>
                     <div class="oe_button_box" name="button_box"/>
-                    <widget name="web_ribbon" title="Archived"
-                            attrs="{'invisible': [('active', '=', True)]}"/>
+                    <widget name="web_ribbon" title="Archived" invisible="active"/>
                     <group>
                         <group string="Identification">
                             <field name="name"/>
-                            <field name="user_id"/>
+                            <field name="user_id" readonly="1"/>
                             <field name="active" invisible="1"/>
                         </group>
                         <group string="Status &amp; Expiration">
@@ -108,12 +99,11 @@
                         <page string="Rate Limiting" name="rate_limiting">
                             <group>
                                 <field name="rate_limit_requests"/>
-                                <field name="rate_limit_interval" attrs="{'invisible': [('rate_limit_requests', '&lt;=', 0)]}"/>
+                                <field name="rate_limit_interval" invisible="rate_limit_requests &lt;= 0"/>
                             </group>
                         </page>
                     </notebook>
-                    <div class="alert alert-warning" role="alert"
-                         attrs="{'invisible': [('id', '!=', False)]}">
+                    <div class="alert alert-warning" role="alert" invisible="id">
                         <strong>Important:</strong>
                         The full API key will be shown <b>only once</b> after
                         creation. Make sure to copy it and store it securely.
@@ -123,9 +113,6 @@
         </field>
     </record>
 
-    <!-- ============================================================
-         API Key – Search View
-         ============================================================ -->
     <record id="view_jsonrpc2_api_key_search" model="ir.ui.view">
         <field name="name">jsonrpc2.api.key.search</field>
         <field name="model">jsonrpc2.api.key</field>
@@ -148,9 +135,6 @@
         </field>
     </record>
 
-    <!-- ============================================================
-         API Key – Action
-         ============================================================ -->
     <record id="action_jsonrpc2_api_key" model="ir.actions.act_window">
         <field name="name">API Keys</field>
         <field name="res_model">jsonrpc2.api.key</field>
@@ -162,8 +146,8 @@
             </p>
             <p>
                 API Keys allow external applications to authenticate
-                against the JSON-RPC 2.0 endpoint without sending
-                user/password on every request.
+                against the JSON/2 and JSON-RPC 2.0 endpoints without sending
+                a password on every request.
             </p>
         </field>
     </record>

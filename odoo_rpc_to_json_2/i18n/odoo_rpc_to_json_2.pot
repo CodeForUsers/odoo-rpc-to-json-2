@@ -4,7 +4,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Odoo Server 16.0\n"
+"Project-Id-Version: Odoo Server 17.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-05-23 08:38+0000\n"
 "PO-Revision-Date: 2026-05-23 08:38+0000\n"
@@ -434,4 +434,24 @@ msgstr ""
 #. module: odoo_rpc_to_json_2
 #: model_terms:ir.ui.view,arch_db:odoo_rpc_to_json_2.view_jsonrpc2_api_log_tree
 msgid "ms"
+msgstr ""
+
+#. module: odoo_rpc_to_json_2
+#: model:ir.model.fields,field_description:odoo_rpc_to_json_2.field_jsonrpc2_api_log__api_key_id
+msgid "API Key"
+msgstr ""
+
+#. module: odoo_rpc_to_json_2
+#: code:addons/odoo_rpc_to_json_2/models/api_key.py:0
+msgid "You can only generate API keys for your own user."
+msgstr ""
+
+#. module: odoo_rpc_to_json_2
+#: code:addons/odoo_rpc_to_json_2/models/api_key.py:0
+msgid "Only JSON-RPC managers can change the user of an API key."
+msgstr ""
+
+#. module: odoo_rpc_to_json_2
+#: code:addons/odoo_rpc_to_json_2/models/api_key.py:0
+msgid "Save your API Key"
 msgstr ""
