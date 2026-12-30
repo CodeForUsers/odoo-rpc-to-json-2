@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="jsonrpc2_allow_password_auth" model="ir.config_parameter">
+            <field name="key">jsonrpc2.allow_password_auth</field>
+            <field name="value">False</field>
+        </record>
+        <record id="jsonrpc2_cors_origins" model="ir.config_parameter">
+            <field name="key">jsonrpc2.cors_origins</field>
+            <field name="value"></field>
+        </record>
+        <record id="jsonrpc2_log_retention_days" model="ir.config_parameter">
+            <field name="key">jsonrpc2.log_retention_days</field>
+            <field name="value">30</field>
+        </record>
+    </data>
+</odoo>
